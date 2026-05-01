@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FREESTYLE 2.0 - VIP</title>
+    <style>
+        :root {
+            --neon-green: #39FF14;
+            --dark-bg: #0d0d0d;
+            --panel-grey: #1a1a1a;
+            --text-grey: #888;
+        }
+
+        body {
+            margin: 0; padding: 0; background: #000;
+            display: flex; justify-content: center; align-items: center;
+            height: 100vh; font-family: 'Segoe UI', sans-serif; color: white; overflow: hidden;
+        }
+
+        /* PAINEL PRINCIPAL */
+        #main-panel {
+            background: var(--dark-bg); width: 360px;
+            border-radius: 12px; border: 1px solid #333; overflow: hidden;
+            box-shadow: 0 0 30px rgba(57, 255, 20, 0.2);
+            display: flex; flex-direction: column;
+        }
+
+        .header-top {
+            background: #000; padding: 10px 15px; font-size: 11px;
+            display: flex; justify-content: space-between; color: var(--text-grey);
+            border-bottom: 1px solid #222;
+        }
+
+        /* ABAS (TABS) */
+        .tabs {
+            display: flex; background: #111; padding: 5px; gap: 3px; border-bottom: 1px solid #222;
+        }
+
+        .tab {
+            flex: 1; padding: 8px 2px; font-size: 10px; border-radius: 4px;
+            background: var(--panel-grey); cursor: pointer; color: #fff;
+            text-align: center; text-transform: uppercase; letter-spacing: 1px;
+        }
+
+        .tab.active { background: var(--neon-green); color: #000; font-weight: bold; }
+
+        /* CONTEÚDO */
+        .tab-content { display: none; padding: 20px; min-height: 280px; }
+        .tab-content.active { display: block; }
+
+        .option-title { font-size: 11px; color: var(--neon-green); margin-bottom: 15px; text-transform: uppercase; }
+
+        .item-list label { display: flex; align-items: center; margin-bottom: 15px; font-size: 14px; cursor: pointer; }
+
+        input[type="radio"], input[type="checkbox"] { accent-color: var(--neon-green); margin-right: 10px; }
+
+        select {
+            width: 100%; padding: 12px; background: #222; border: 1px solid #333;
+            color: #fff; border-radius: 5px; margin-bottom: 15px;
+        }
+
+        #sensi-result {
+            background: #000; border: 1px solid #222; padding: 15px; 
+            color: #0f0; font-family: monospace; font-size: 13px; margin-top: 10px; display: none;
+            border-radius: 5px;
+        }
+
+        .btn-green {
+            background: var(--neon-green); color: #000; border: none;
+            width: 100%; padding: 12px; font-weight: bold; border-radius: 5px;
+            cursor: pointer; text-transform: uppercase; margin-top: 10px;
+        }
+
+        /* FEEDBACK VISUAL */
+        .status-msg {
+            position: fixed; top: 10px; left: 50%; transform: translateX(-50%);
+            background: var(--neon-green); color: #000; padding: 8px 15px;
+            border-radius: 20px; font-weight: bold; display: none; z-index: 1001;
+        }
+    </style>
+</head>
+<body>
+
+<div id="status" class="status-msg">ATIVADO!</div>
+
+<div id="main-panel">
+    <div class="header-top">
+        <span>FREESTYLE 2.0 - @mirapro</span>
+        <span style="color:#ff4444;">● ● ●</span>
+    </div>
+    
+    <div class="tabs">
+        <div class="tab active" onclick="openTab(event, 'principal')">Principal</div>
+        <div class="tab" onclick="openTab(event, 'ia')">+ IA</div>
+        <div class="tab" onclick="openTab(event, 'sensi')">Sensi</div>
+        <div class="tab" onclick="openTab(event, 'info')">Info</div>
+    </div>
+
+    <div id="principal" class="tab-content active">
+        <div class="option-title">QUAL SERÁ O HS APLICADO?</div>
+        <div class="item-list">
+            <label><input type="radio" name="hs_target" checked> Cabeça (99%)</label>
+            <label><input type="radio" name="hs_target"> Pescoço (Smooth)</label>
+            <label><input type="radio" name="hs_target"> Peito (Velo)</label>
+        </div>
+        <div class="option-title">COMBATE</div>
+        <div class="item-list">
+            <label><input type="checkbox" onchange="avisar('Aimbot')"> Aimbot VIP</label>
+            <label><input type="checkbox" onchange="avisar('Holograma')"> Holograma v2</label>
+            <label><input type="checkbox" onchange="avisar('Gelo')"> Gelo Invertido</label>
+        </div>
+        <button class="btn-green" onclick="avisar('CONFIGURAÇÕES APLICADAS')">SALVAR CONFIGS</button>
+    </div>
+
+    <div id="ia" class="tab-content">
+        <div class="option-title">INJEÇÃO DE CÓDIGO IA</div>
+        <div id="ia-terminal" style="background:#000; height:120px; font-family:monospace; color:#0f0; padding:10px; font-size:10px; overflow:hidden; border:1px solid #222;">
+            Aguardando comando...
+        </div>
+        <button class="btn-green" style="background:#fff" onclick="injetarIA()">INJETAR SCRIPTS IA</button>
+    </div>
+
+    <div id="sensi" class="tab-content">
+        <div class="option-title">GERADOR DE SENSI APELONA</div>
+        <select id="player-select">
+            <option>Black</option><option>Freitas</option><option>Nobru</option>
+            <option>Deusa</option><option>Marechal</option><option>Cerol</option>
+            <option>Phzin</option><option>Fantasma FF</option>
+        </select>
+        <label style="font-size:12px; margin-bottom:10px; display:block;"><input type="checkbox" id="dpi-check"> Incluir DPI Otimizada</label>
+        <button class="btn-green" onclick="gerarSensi()">GERAR SENSIBILIDADE</button>
+        <div id="sensi-result"></div>
+    </div>
+
+    <div id="info" class="tab-content">
+        <div class="option-title">INFORMAÇÕES</div>
+        <div style="font-size:14px; line-height: 2;">
+            <p><strong>CRIADOR:</strong> <span style="color:var(--neon-green)">YUKIZADA E EDRIZIO</span></p>
+            <p><strong>VALIDADE:</strong> <span style="color:var(--neon-green)">NÃO TEM (VITALÍCIO)</span></p>
+            <p><strong>TIPO:</strong> VIP FREESTYLE</p>
+        </div>
+    </div>
+</div>
+
+<script>
+    function openTab(evt, tabName) {
+        let contents = document.getElementsByClassName("tab-content");
+        for (let i = 0; i < contents.length; i++) contents[i].classList.remove("active");
+        let tabs = document.getElementsByClassName("tab");
+        for (let i = 0; i < tabs.length; i++) tabs[i].classList.remove("active");
+        document.getElementById(tabName).classList.add("active");
+        evt.currentTarget.classList.add("active");
+    }
+
+    function gerarSensi() {
+        const player = document.getElementById('player-select').value;
+        const v = () => Math.floor(Math.random() * (200 - 120 + 1)) + 120;
+        const resDiv = document.getElementById('sensi-result');
+        resDiv.innerHTML = `<strong>SENSI ${player}:</strong><br>Geral: ${v()}<br>RedDot: ${v()}<br>2X: ${v()}<br>4X: ${v()}<br>Botão: ${Math.floor(Math.random()*20+40)}%`;
+        resDiv.style.display = 'block';
+    }
+
+    function injetarIA() {
+        const term = document.getElementById('ia-terminal');
+        const logs = ["> Searching Weapons...", "> Injected 0x992", "> Aim_Assist: ON", "> Success: Code Freestyle 2.0"];
+        term.innerHTML = "";
+        let i = 0;
+        let interval = setInterval(() => {
+            term.innerHTML += logs[i] + "<br>";
+            i++;
+            if(i >= logs.length) clearInterval(interval);
+        }, 500);
+    }
+
+    function avisar(txt) {
+        const msg = document.getElementById('status');
+        msg.innerText = txt;
+        msg.style.display = 'block';
+        setTimeout(() => msg.style.display = 'none', 2000);
+    }
+</script>
+
+</body>
+</html>
